@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Searching Algorithms - AlgoViz</title>
+
+    <link rel="stylesheet" href="../../assets/style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: #0a0c12;
+            color: #e5e7eb;
+        }
+
+        .container {
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f9fafb;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            text-shadow: none;
+        }
+
+        /* ================= CONTROLS ================= */
+        .controls {
+            background: #0f1624;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: flex-end;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="number"], select {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #111827;
+            border: 1px solid #1f2937;
+            color: #e5e7eb;
+            min-width: 150px;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+
+        input[type="range"] {
+            width: 150px;
+            height: 6px;
+            background: #1f2937;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            background: #1f2937;
+            border-radius: 3px;
+        }
+
+        #speedValue {
+            color: #7cc4ff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #1f2937;
+            color: #9ca3af;
+        }
+
+        .speed-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ================= METRICS ================= */
+        .metrics-panel {
+            margin: 12px 0;
+            background: #0f1624;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-weight: 600;
+            color: #e5e7eb;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .metrics-panel > div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .metrics-panel span {
+            color: #7cc4ff;
+            font-size: 1.05rem;
+        }
+
+        /* ================= VISUALIZATION ================= */
+        .visualization-section {
+            flex: 1;                 /* ✅ fills remaining space */
+            background: #0f1624;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            overflow: hidden;        /* 🚫 no inner scroll */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        #search-visual {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+        }
+
+        .search-item {
+            width: 100%;
+            border-radius: 6px;
+            background: #2563eb;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-direction: column;
+            color: #eef2ff;
+            font-weight: 600;
+            transition: 0.3s;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .search-item span {
+            padding: 4px 0;
+        }
+
+        .search-item.visited { 
+            background: #5aaeff; 
+            box-shadow: 0 2px 12px rgba(90, 174, 255, 0.4);
+        }
+        .search-item.checking { 
+            background: #ffd700; 
+            color: #1a1a1a;
+            box-shadow: 0 2px 12px rgba(255, 215, 0, 0.4);
+        }
+        .search-item.found { 
+            background: #2ed573; 
+            color: white; 
+            box-shadow: 0 2px 12px rgba(46, 213, 115, 0.4);
+        }
+        .search-item.boundary { 
+            background: #ffa502; 
+            box-shadow: 0 2px 12px rgba(255, 165, 2, 0.4);
+        }
+        .search-item.mid { 
+            background: #ff4757; 
+            color: white; 
+            box-shadow: 0 2px 12px rgba(255, 71, 87, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Searching Algorithm Visualizer</h1>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Enter Array</label>
+            <input id="arrayInput" placeholder="e.g. 10, 20, 30">
+        </div>
+
+        <button id="generateBtn" type="button">Generate Random Array</button>
+
+        <div class="control-group">
+            <label>Target</label>
+            <input id="targetInput" type="number">
+        </div>
+
+        <div class="control-group">
+            <label>Algorithm</label>
+            <select id="algorithm">
+                <option value="linear">Linear Search</option>
+                <option value="binary">Binary Search</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Speed</label>
+            <div class="speed-wrapper">
+                <input type="range" id="speed" min="1" max="100" value="50">
+                <span id="speedValue">50</span>
+            </div>
+        </div>
+
+        <button id="visualizeBtn" type="button">Visualize</button>
+    </div>
+
+    <div class="metrics-panel">
+        <div>Comparisons: <span id="s-comparisons">0</span></div>
+        <div>Time: <span id="s-time">0 ms</span></div>
+    </div>
+
+    <div class="visualization-section">
+        <div id="search-visual"></div>
+    </div>
+
+</div>
+
+<script src="../../scripts/searching.js" defer></script>
+</body>
+</html>

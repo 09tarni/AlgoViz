@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Algorithms - AlgoViz</title>
+    <link rel="stylesheet" href="../../assets/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden; /* 🚫 NO SCROLL */
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: #0a0c12;
+            color: #e5e7eb;
+        }
+
+        .container {
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f9fafb;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            text-shadow: none;
+        }
+
+        /* ================= CONTROLS ================= */
+        .controls {
+            background: #0f1624;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: flex-end;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        input[type="text"], select {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #111827;
+            border: 1px solid #1f2937;
+            color: #e5e7eb;
+            min-width: 150px;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+
+        input[type="range"] {
+            width: 150px;
+            height: 6px;
+            background: #1f2937;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            background: #1f2937;
+            border-radius: 3px;
+        }
+
+        #speedValue {
+            color: #7cc4ff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #1f2937;
+            color: #9ca3af;
+        }
+
+        /* ================= METRICS ================= */
+        .metrics-panel {
+            margin: 12px 0;
+            background: #0f1624;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-weight: 600;
+            color: #e5e7eb;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .metrics-panel > div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .metrics-panel span {
+            color: #7cc4ff;
+            font-size: 1.05rem;
+        }
+
+        /* ================= VISUALIZATION ================= */
+        .visualization-section {
+            flex: 1;                 /* ✅ fills remaining space */
+            background: #0f1624;
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 30px 20px 20px 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            overflow: visible;        /* Allow pivot label to be visible */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .bar {
+            background: #2563eb;
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s ease;
+            min-height: 4px;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .bar.comparing {
+            background: #ffd700 !important;
+            box-shadow: 0 2px 12px rgba(255, 215, 0, 0.4);
+        }
+
+        .bar.swapping {
+            background: #ff4757 !important;
+            box-shadow: 0 2px 12px rgba(255, 71, 87, 0.4);
+        }
+
+        .bar.sorted {
+            background: #2ed573 !important;
+            box-shadow: 0 2px 12px rgba(46, 213, 115, 0.4);
+        }
+
+        .bar.pivot {
+            background: #ff69b4 !important;
+            box-shadow: 0 2px 12px rgba(255, 105, 180, 0.5);
+            position: relative;
+        }
+
+        .bar.pivot::before {
+            content: 'Pivot';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 5px;
+            background: #ff69b4;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(255, 105, 180, 0.5);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Sorting Algorithm Visualizer</h1>
+
+    <!-- ================= CONTROLS ================= -->
+    <div class="controls">
+        <div class="control-group">
+            <label>Enter Array</label>
+            <input type="text" id="arrayInput" placeholder="e.g. 64,34,25">
+        </div>
+
+        <button id="generateBtn">Generate</button>
+
+        <div class="control-group">
+            <label>Speed</label>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="range" id="speed" min="1" max="100" value="50">
+                <span id="speedValue">50</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Algorithm</label>
+            <select id="algorithm">
+                <option value="bubble">Bubble</option>
+                <option value="selection">Selection</option>
+                <option value="insertion">Insertion</option>
+                <option value="merge">Merge</option>
+                <option value="quick">Quick</option>
+            </select>
+        </div>
+
+        <button id="visualizeBtn">Visualize</button>
+        <button id="stopBtn">Stop</button>
+    </div>
+
+    <!-- ================= METRICS ================= -->
+    <div class="metrics-panel">
+        <div>Comparisons: <span id="comparisons">0</span></div>
+        <div>Swaps: <span id="swaps">0</span></div>
+        <div>Time: <span id="timeElapsed">0 ms</span></div>
+        <div>Pass: <span id="passInfo">0 / 0</span></div>
+    </div>
+
+    <!-- ================= VISUALIZATION ================= -->
+    <div class="visualization-section" id="visualization"></div>
+
+</div>
+
+<script src="../../scripts/sorting.js" defer></script>
+</body>
+</html>

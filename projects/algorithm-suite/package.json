@@ -1,0 +1,16 @@
+{
+  "name": "algorithm-suite",
+  "version": "1.0.0",
+  "description": "Algorithm Visualization Suite",
+  "scripts": {
+    "start": "npx serve .",
+    "dev:sorting": "browser-sync start --server \"public\" --files \"public/**/*\" --startPath \"/sorting\"",
+    "dev:searching": "browser-sync start --server \"public\" --files \"public/**/*\" --startPath \"/searching\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "browser-sync": "^2.29.3"
+  }
+}
